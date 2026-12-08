@@ -1,0 +1,837 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ destination.name }} | Wanderly{% endblock %}
+
+{% block content %}
+
+<section class="destination-details">
+
+<a href="{% url 'destinations' %}" class="back-link">
+    ← Back to Destinations
+</a>
+
+<br>
+
+{% if perms.destinations.can_delete_destination %}
+    <a href="{% url 'delete_destination' destination.pk %}"
+       class="delete-button">
+        Delete Destination
+    </a>
+{% endif %}
+
+{% if perms.destinations.can_delete_destination %}
+    <a href="{% url 'update_destination' destination.pk %}"
+       class="edit-button">
+        Edit Destination
+    </a>
+{% endif %}
+
+<br>
+
+<div class="destination-hero">
+
+    {% if destination.image_url %}
+        <img src="{{ destination.image_url }}" alt="{{ destination.name }}" class="destination-hero-image">
+    {% else %}
+        <div class="destination-image-placeholder">
+            No image available
+        </div>
+    {% endif %}
+
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'toggle_favourite' destination.pk %}" class="favourite-form">
+            {% csrf_token %}
+            <label class="favourite-label">
+                <input type="checkbox" name="is_favourite" class="favourite-checkbox"
+                       {% if is_favourite %}checked{% endif %}
+                       onchange="this.form.submit()">
+                <span class="heart-icon">♥</span>
+                <span class="favourite-text">
+                    {% if is_favourite %}Added to Favourites{% else %}Add to Favourites{% endif %}
+                </span>
+            </label>
+        </form>
+    {% else %}
+        <a href="{% url 'login' %}" class="favourite-login">
+            <span class="heart-icon">♥</span>
+            <span>Add to Favourites</span>
+        </a>
+    {% endif %}
+
+
+
+    <div class="destination-hero-overlay">
+        <span class="destination-location">{{ destination.location }}</span>
+        <h1>{{ destination.name }}</h1>
+    </div>
+
+</div>
+
+<div class="destination-content">
+
+    <div class="destination-description">
+        <h2>Discover this destination</h2>
+        <p>{{ destination.description }}</p>
+    </div>
+
+    <aside class="destination-info">
+        <h2>Destination Information</h2>
+
+        <div class="info-item">
+            <span class="info-label">Difficulty</span>
+            <span class="info-value">{{ destination.get_difficulty_level_display }}</span>
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Distance</span>
+            <span class="info-value">{{ destination.distance }} km</span>
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Estimated Duration</span>
+            <span class="info-value">{{ destination.duration }} hours</span>
+        </div>
+
+        <div class="info-item">
+            <span class="info-label">Added to Wanderly</span>
+            <span class="info-value">{{ destination.created_at|date:"d M Y" }}</span>
+        </div>
+    </aside>
+
+</div>
+
+<section class="reviews-section">
+
+    <div class="reviews-heading">
+        <h2>Traveler Reviews</h2>
+        <p>Share your experience and help other travelers discover this destination.</p>
+    </div>
+
+    {% if user.is_authenticated %}
+        <div class="review-form-card">
+            <h3>Write a Review</h3>
+            <p class="review-form-description">Tell us what you thought about this destination.</p>
+
+            <form method="post" action="{% url 'create_review' destination_id=destination.pk %}" class="review-form">
+                {% csrf_token %}
+
+                <div class="review-field">
+                    <label for="{{ review_form.comment.id_for_label }}">Your Review</label>
+                    {{ review_form.comment }}
+                    {% for error in review_form.comment.errors %}
+                        <span class="review-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+                
+                <div class="review-field">
+                    <label for="{{ review_form.rating.id_for_label }}">Your Rating</label>
+                    {{ review_form.rating }}
+                    {% for error in review_form.rating.errors %}
+                        <span class="review-error">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                {% for error in review_form.non_field_errors %}
+                    <span class="review-error">{{ error }}</span>
+                {% endfor %}
+
+                <button type="submit" class="review-submit-button">
+                    Submit Review
+                </button>
+            </form>
+        </div>
+    {% else %}
+        <div class="review-login-card">
+            <h3>Want to share your experience?</h3>
+            <p>Log in to your Wanderly account to write a review.</p>
+            <a href="{% url 'login' %}" class="review-login-button">Log In</a>
+        </div>
+    {% endif %}
+
+    <div class="reviews-list">
+        <h3>What Travelers Say</h3>
+
+        {% for review in reviews %}
+            <article class="review-card">
+
+                <div class="review-card-header">
+                    <div class="review-user">
+                        <div class="review-avatar">
+                            {{ review.user.username|first|upper }}
+                        </div>
+
+                        <div>
+                            <h4>{{ review.user.username }}</h4>
+                            <span>{{ review.created_at|date:"d M Y" }}</span>
+                        </div>
+                    </div>
+
+                    <div class="review-rating">
+                        {% for star in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <span class="star-filled">★</span>
+                            {% else %}
+                                <span class="star-empty">★</span>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <p class="review-comment">{{ review.comment }}</p>
+
+                {% if request.user == review.user or perms.destinations.can_delete_destination %}
+                    <div class="review-actions">
+
+                        <a href="{% url 'update_review' review.pk %}"
+                           class="review-edit-button">
+                            Edit Review
+                        </a>
+
+                        <a href="{% url 'delete_review' review.pk %}"
+                           class="review-delete-button">
+                            Delete Review
+                        </a>
+
+                    </div>
+                {% endif %}
+
+            </article>
+        {% empty %}
+            <div class="no-reviews">
+                <span>☆</span>
+                <h4>No reviews yet</h4>
+                <p>
+                    Be the first traveler to share an experience
+                    at this destination!
+                </p>
+            </div>
+        {% endfor %}
+    </div>
+
+</section>
+
+<div class="destination-bottom">
+    <h2>Ready to Plan Your Adventure?</h2>
+    <p>
+        Turn this destination into your next journey.
+        Start planning your trip today!
+    </p>
+    <a href="{% url 'create_trip' %}" class="explore-button">
+        Plan a Trip
+    </a>
+</div>
+</section>
+
+<style>
+    .edit-button {
+    display: inline-block;
+    padding: 12px 20px;
+    background: #eaf1ec;
+    color: #355b45;
+    border: 1px solid #cbdace;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    }
+
+    .edit-button:hover {
+        background: #355b45;
+        color: #ffffff;
+        border-color: #355b45;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(53, 91, 69, 0.15);
+    }
+    
+    .destination-details {
+    max-width: 1250px;
+    margin: 0 auto;
+    padding: 35px 25px 75px;
+    color: #29372f;
+  }
+
+  .back-link {
+    display: inline-block;
+    margin-bottom: 22px;
+    color: #355b45;
+    text-decoration: none;
+    font-weight: 600;
+    transition: color 0.2s ease;
+  }
+
+  .back-link:hover {
+    color: #80634b;
+  }
+
+  .destination-hero {
+    position: relative;
+    height: 480px;
+    overflow: hidden;
+    border-radius: 18px;
+    background: #dce8df;
+  }
+
+  .destination-hero-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .destination-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #dce8df;
+    color: #64736c;
+  }
+
+  .favourite-form {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    z-index: 3;
+  }
+
+  .favourite-label,
+  .favourite-login {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 16px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 30px;
+    cursor: pointer;
+    color: #64736c;
+    font-size: 14px;
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+    transition: transform 0.2s ease, color 0.2s ease;
+  }
+
+  .favourite-label:hover,
+  .favourite-login:hover {
+    transform: translateY(-2px);
+  }
+
+  .favourite-checkbox {
+    display: none;
+  }
+
+  .heart-icon {
+    font-size: 23px;
+    line-height: 1;
+    color: #aab5ad;
+    transition: color 0.2s ease, transform 0.2s ease;
+  }
+
+  .favourite-checkbox:checked + .heart-icon {
+    color: #e63946;
+    transform: scale(1.15);
+  }
+
+  .favourite-checkbox:checked ~ .favourite-text {
+    color: #e63946;
+  }
+
+  .favourite-label:hover .heart-icon,
+  .favourite-login:hover .heart-icon {
+    transform: scale(1.15);
+  }
+
+  .favourite-login:hover .heart-icon {
+    color: #e63946;
+  }
+
+  .destination-hero-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 45px;
+    background: linear-gradient(to top, rgba(20, 35, 26, 0.82), rgba(20, 35, 26, 0.05));
+    color: white;
+    pointer-events: none;
+  }
+
+  .destination-location {
+    font-size: 15px;
+    margin-bottom: 10px;
+    letter-spacing: 0.5px;
+  }
+
+  .destination-hero-overlay h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    margin: 0;
+    font-weight: 700;
+  }
+
+  .destination-content {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 35px;
+    margin-top: 40px;
+    align-items: start;
+  }
+
+  .destination-description,
+  .destination-info {
+    background: white;
+    padding: 30px;
+    border: 1px solid #e2e8e2;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(35, 63, 50, 0.05);
+  }
+
+  .destination-description h2,
+  .destination-info h2 {
+    color: #355b45;
+    font-size: 23px;
+    margin: 0 0 20px;
+  }
+
+  .destination-description p {
+    color: #64736c;
+    font-size: 16px;
+    line-height: 1.9;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .info-item {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 16px 0;
+    border-bottom: 1px solid #e8eee8;
+  }
+
+  .info-item:last-child {
+    border-bottom: none;
+  }
+
+  .info-label {
+    color: #64736c;
+    font-size: 14px;
+  }
+
+  .info-value {
+    color: #355b45;
+    font-weight: 600;
+    text-align: right;
+  }
+
+  /* Reviews */
+  .reviews-section {
+    margin-top: 50px;
+  }
+
+  .reviews-heading {
+    margin-bottom: 25px;
+  }
+
+  .reviews-heading h2 {
+    color: #355b45;
+    font-size: 28px;
+    margin: 0 0 10px;
+  }
+
+  .reviews-heading p {
+    color: #64736c;
+    margin: 0;
+    line-height: 1.7;
+  }
+
+  .review-form-card,
+  .review-login-card {
+    background: white;
+    padding: 30px;
+    border: 1px solid #e2e8e2;
+    border-radius: 14px;
+    box-shadow: 0 5px 20px rgba(35, 63, 50, 0.05);
+  }
+
+  .review-form-card h3,
+  .review-login-card h3 {
+    color: #355b45;
+    font-size: 21px;
+    margin: 0 0 8px;
+  }
+
+  .review-form-description,
+  .review-login-card p {
+    color: #64736c;
+    margin: 0 0 24px;
+    line-height: 1.6;
+  }
+
+  .review-form {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .review-field {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .review-field label {
+    color: #355b45;
+    font-weight: 600;
+    font-size: 14px;
+  }
+
+  .review-field select,
+  .review-field input,
+  .review-field textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 15px;
+    border: 1px solid #dce5dc;
+    border-radius: 8px;
+    background: #fbfcfa;
+    color: #29372f;
+    font-family: inherit;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .review-field select:focus,
+  .review-field input:focus,
+  .review-field textarea:focus {
+    border-color: #527b60;
+    box-shadow: 0 0 0 3px rgba(53, 91, 69, 0.1);
+  }
+
+  .review-field textarea {
+    min-height: 130px;
+    resize: vertical;
+  }
+
+  .review-submit-button,
+  .review-login-button {
+    display: inline-block;
+    align-self: flex-start;
+    padding: 12px 24px;
+    background: #355b45;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .review-submit-button:hover,
+  .review-login-button:hover {
+    background: #243f32;
+    transform: translateY(-2px);
+  }
+
+  .review-error {
+    color: #c0392b;
+    font-size: 13px;
+  }
+
+  .review-login-card {
+    text-align: center;
+  }
+
+  .review-login-button {
+    margin-top: 5px;
+  }
+
+  .reviews-list {
+    margin-top: 40px;
+  }
+
+  .reviews-list > h3 {
+    color: #355b45;
+    font-size: 22px;
+    margin: 0 0 20px;
+  }
+
+  .review-card {
+    background: white;
+    padding: 24px;
+    margin-bottom: 16px;
+    border: 1px solid #e2e8e2;
+    border-radius: 12px;
+    box-shadow: 0 4px 15px rgba(35, 63, 50, 0.04);
+  }
+
+  .review-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 18px;
+  }
+
+  .review-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .review-avatar {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8f0e8;
+    color: #355b45;
+    border-radius: 50%;
+    font-size: 18px;
+    font-weight: 700;
+  }
+
+  .review-user h4 {
+    color: #355b45;
+    margin: 0 0 4px;
+    font-size: 15px;
+  }
+
+  .review-user span {
+    color: #8a968e;
+    font-size: 12px;
+  }
+
+  .review-rating {
+    white-space: nowrap;
+    font-size: 19px;
+    letter-spacing: 2px;
+  }
+
+  .star-filled {
+    color: #e5a83b;
+  }
+
+  .star-empty {
+    color: #dce3dc;
+  }
+
+  .review-comment {
+    color: #64736c;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0;
+    white-space: pre-line;
+  }
+
+  .no-reviews {
+    text-align: center;
+    padding: 40px 20px;
+    background: #edf3ed;
+    border-radius: 12px;
+  }
+
+  .no-reviews > span {
+    color: #8ba18e;
+    font-size: 38px;
+  }
+
+  .no-reviews h4 {
+    color: #355b45;
+    margin: 10px 0;
+    font-size: 18px;
+  }
+
+  .no-reviews p {
+    color: #64736c;
+    margin: 0;
+    line-height: 1.6;
+  }
+
+  .destination-bottom {
+    margin-top: 40px;
+    padding: 38px 25px;
+    text-align: center;
+    background: #edf3ed;
+    border-radius: 16px;
+  }
+
+  .destination-bottom h2 {
+    color: #355b45;
+    margin: 0 0 12px;
+  }
+
+  .destination-bottom p {
+    color: #64736c;
+    margin-bottom: 24px;
+  }
+
+  .explore-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #355b45;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease, transform 0.2s ease;
+  }
+
+  .explore-button:hover {
+    background: #243f32;
+    transform: translateY(-2px);
+  }
+  
+  @media (max-width: 750px) {
+    .destination-hero {
+      height: 350px;
+    }
+
+    .destination-hero-overlay {
+      padding: 25px;
+    }
+
+    .destination-content {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .destination-description,
+    .destination-info,
+    .review-form-card {
+      padding: 22px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .destination-details {
+      padding: 25px 15px 50px;
+    }
+
+    .destination-hero {
+      height: 290px;
+    }
+
+    .destination-hero-overlay h1 {
+      font-size: 30px;
+    }
+
+    .favourite-form {
+      top: 12px;
+      right: 12px;
+    }
+
+    .favourite-label,
+    .favourite-login {
+      padding: 9px 12px;
+      font-size: 12px;
+    }
+
+    .info-item {
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .info-value {
+      text-align: left;
+    }
+
+    .review-card-header {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+
+    .review-form-card,
+    .review-card {
+      padding: 20px;
+    }
+  }
+
+  .delete-button {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #fff3f1;
+        color: #a94442;
+        border: 1px solid #e8c9c5;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .delete-button:hover {
+        background: #a94442;
+        color: #ffffff;
+        border-color: #a94442;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(169, 68, 66, 0.15);
+    }
+    
+    .review-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 18px;
+    padding-top: 15px;
+    border-top: 1px solid #e8eee8;
+}
+
+    .review-edit-button {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #eaf1ec;
+        color: #355b45;
+        border: 1px solid #cbdace;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .review-edit-button:hover {
+        background: #355b45;
+        color: #ffffff;
+        border-color: #355b45;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(53, 91, 69, 0.15);
+    }
+
+    .review-delete-button {
+        display: inline-block;
+        padding: 9px 16px;
+        background: #fff3f1;
+        color: #a94442;
+        border: 1px solid #e8c9c5;
+        border-radius: 7px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .review-delete-button:hover {
+        background: #a94442;
+        color: #ffffff;
+        border-color: #a94442;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(169, 68, 66, 0.15);
+    }
+
+    @media (max-width: 480px) {
+        .review-actions {
+            flex-wrap: wrap;
+        }
+    }
+</style>
+
+{% endblock %}

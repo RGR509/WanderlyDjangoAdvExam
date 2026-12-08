@@ -1,0 +1,339 @@
+{% extends 'base.html' %}
+
+{% block title %}Explore Destinations | Wanderly{% endblock %}
+
+{% block content %}
+
+<style>
+    main:has(.destinations-page) {
+        max-width: none;
+        width: 100%;
+        padding: 0;
+        margin: 0;
+    }
+
+    .destinations-page {
+        width: 100%;
+        max-width: none;
+        margin: 0;
+        padding: 55px 45px 80px;
+        box-sizing: border-box;
+    }
+    
+    .destinations-header {
+        text-align: center;
+        margin-bottom: 42px;
+    }
+
+    .destinations-header .eyebrow {
+        color: #80634b;
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        margin-bottom: 10px;
+    }
+
+    .destinations-header h1 {
+        color: #243f32;
+        font-size: 36px;
+        margin-bottom: 12px;
+    }
+
+    .destinations-header p {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.6;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    .destinations-divider {
+        width: 60px;
+        height: 4px;
+        background: #80634b;
+        border-radius: 5px;
+        margin: 20px auto 0;
+    }
+
+    .destinations-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 25px;
+        width: 100%;
+    }
+
+    .destination-card {
+        background: #ffffff;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 5px 18px rgba(36, 63, 50, 0.06);
+        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        min-width: 0;
+    }
+
+    .destination-card:hover {
+        transform: translateY(-6px);
+        box-shadow: 0 12px 25px rgba(36, 63, 50, 0.13);
+    }
+
+    .destination-card-link {
+        display: block;
+        height: 100%;
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .destination-card-link:focus-visible {
+        outline: 3px solid #80634b;
+        outline-offset: -3px;
+        border-radius: 14px;
+    }
+
+    .destination-image {
+        width: 100%;
+        height: 450px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s ease;
+    }
+
+    .destination-card:hover .destination-image {
+        transform: scale(1.035);
+    }
+
+    .destination-image-placeholder {
+        width: 100%;
+        height: 450px;
+        background: linear-gradient(135deg, #c9e0e8, #dce8df);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #355b45;
+        font-size: 13px;
+    }
+
+    .destination-content {
+        padding: 17px 20px 21px;
+    }
+
+    .destination-category {
+        display: inline-block;
+        background: #e8f0e9;
+        color: #355b45;
+        padding: 5px 9px;
+        border-radius: 20px;
+        font-size: 10px;
+        font-weight: 700;
+        margin-bottom: 9px;
+    }
+
+    .destination-content h2 {
+        color: #243f32;
+        font-size: 19px;
+        margin: 0 0 7px;
+    }
+
+    .destination-location {
+        color: #80634b;
+        font-size: 12px;
+        margin-bottom: 9px;
+    }
+
+    .destination-description {
+        color: #64736c;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .empty-destinations {
+        text-align: center;
+        background: #ffffff;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        padding: 55px 20px;
+        grid-column: 1 / -1;
+    }
+
+    .empty-destinations h2 {
+        color: #243f32;
+        margin-bottom: 10px;
+    }
+
+    .empty-destinations p {
+        color: #64736c;
+        font-size: 14px;
+    }
+
+    @media (max-width: 1000px) {
+        .destinations-page {
+            padding: 40px 25px 60px;
+        }
+
+        .destinations-grid {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 20px;
+        }
+
+        .destination-image,
+        .destination-image-placeholder {
+            height: 350px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .destinations-page {
+            padding: 35px 16px 55px;
+        }
+
+        .destinations-header h1 {
+            font-size: 29px;
+        }
+
+        .destinations-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .destination-image,
+        .destination-image-placeholder {
+            height: 260px;
+        }
+    }
+
+    .destination-list-header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 25px;
+}
+
+    .add-destination-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        padding: 12px 20px;
+        background: #355b45;
+        color: #ffffff;
+        border: 1px solid #355b45;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .add-destination-button span {
+        font-size: 20px;
+        line-height: 14px;
+        font-weight: 400;
+    }
+
+    .add-destination-button:hover {
+        background: #243f32;
+        border-color: #243f32;
+        color: #ffffff;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(53, 91, 69, 0.18);
+    }
+
+    @media (max-width: 600px) {
+        .destination-list-header {
+            margin-bottom: 18px;
+        }
+
+        .add-destination-button {
+            width: 100%;
+            box-sizing: border-box;
+        }
+    }
+</style>
+
+<section class="destinations-page">
+
+    <div class="destinations-header">
+        <div class="eyebrow">Explore the outdoors</div>
+
+        <h1>Discover Destinations</h1>
+
+        <p>
+            Find your next escape into nature. Explore beautiful places,
+            discover hidden gems, and get inspired for your next adventure.
+        </p>
+
+        {% if perms.destinations.can_delete_destination %}
+            <div class="destination-list-header">
+                <a href="{% url 'create_destination' %}" class="add-destination-button">
+                    <span>+</span>
+                    Add Destination
+                </a>
+            </div>
+        {% endif %}
+
+        <div class="destinations-divider"></div>
+    </div>
+
+    <div class="destinations-grid">
+
+        {% for destination in destinations %}
+
+            <article class="destination-card">
+
+                <a href="{% url 'destination_details' destination.pk %}"
+                   class="destination-card-link"
+                   aria-label="Explore {{ destination.name }}">
+
+                    {% if destination.image_url %}
+                        <img
+                            src="{{ destination.image_url }}"
+                            alt="{{ destination.name }}"
+                            class="destination-image"
+                        >
+                    {% else %}
+                        <div class="destination-image-placeholder">
+                            No image available
+                        </div>
+                    {% endif %}
+
+                    <div class="destination-content">
+
+                        {% if destination.category %}
+                            <span class="destination-category">
+                                {{ destination.category }}
+                            </span>
+                        {% endif %}
+
+                        <h2>{{ destination.name }}</h2>
+
+                        {% if destination.location %}
+                            <div class="destination-location">
+                                {{ destination.location }}
+                            </div>
+                        {% endif %}
+
+                        <p class="destination-description">
+                            {{ destination.description|truncatewords:18 }}
+                        </p>
+
+                    </div>
+
+                </a>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-destinations">
+                <h2>No destinations available yet</h2>
+                <p>New places and adventures will appear here soon.</p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endblock %}

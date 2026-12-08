@@ -1,0 +1,290 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Update Destination | Wanderly{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-page {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 45px 20px 65px;
+    }
+
+    .create-card {
+        background: #ffffff;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        padding: 38px;
+        box-shadow: 0 8px 25px rgba(41, 55, 47, 0.05);
+    }
+
+    .create-header {
+        margin-bottom: 30px;
+    }
+
+    .create-header h1 {
+        color: #29372f;
+        font-size: 28px;
+        margin: 0 0 10px;
+    }
+
+    .create-header p {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #29372f;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d5ded6;
+        border-radius: 8px;
+        background: #f9fbf9;
+        color: #29372f;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-input:focus {
+        border-color: #80634b;
+        box-shadow: 0 0 0 3px rgba(128, 99, 75, 0.12);
+        background: #ffffff;
+    }
+
+    .form-input::placeholder {
+        color: #9aa69d;
+    }
+
+    .form-textarea {
+        min-height: 130px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    .field-errors {
+        color: #a94442;
+        font-size: 13px;
+    }
+
+    .field-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .form-help {
+        color: #87938a;
+        font-size: 12px;
+    }
+
+    .form-divider {
+        border: none;
+        border-top: 1px solid #e8eee8;
+        margin: 30px 0 25px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+        margin-top: 30px;
+    }
+
+    .submit-button {
+        padding: 12px 22px;
+        background: #355b45;
+        color: #ffffff;
+        border: 1px solid #355b45;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s ease;
+    }
+
+    .submit-button:hover {
+        background: #243f32;
+        border-color: #243f32;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(53, 91, 69, 0.15);
+    }
+
+    .cancel-button {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #f5f7f4;
+        color: #355b45;
+        border: 1px solid #e2e8e2;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .cancel-button:hover {
+        background: #e8eee8;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 650px) {
+        .create-card {
+            padding: 26px 20px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .submit-button,
+        .cancel-button {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-page">
+    <div class="create-card">
+
+        <div class="create-header">
+            <h1>Update Destination</h1>
+            <p>
+                Edit the information about {{ destination.name }}.
+                Make sure all destination details are accurate.
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    {{ form.name.label_tag }}
+                    {{ form.name }}
+                    {% if form.name.errors %}
+                        <div class="field-errors">{{ form.name.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    {{ form.description.label_tag }}
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="field-errors">{{ form.description.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.location.label_tag }}
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div class="field-errors">{{ form.location.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.image_url.label_tag }}
+                    {{ form.image_url }}
+                    <span class="form-help">Paste a direct image URL.</span>
+                    {% if form.image_url.errors %}
+                        <div class="field-errors">{{ form.image_url.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.category.label_tag }}
+                    {{ form.category }}
+                    {% if form.category.errors %}
+                        <div class="field-errors">{{ form.category.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.difficulty_level.label_tag }}
+                    {{ form.difficulty_level }}
+                    {% if form.difficulty_level.errors %}
+                        <div class="field-errors">{{ form.difficulty_level.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.distance.label_tag }}
+                    {{ form.distance }}
+                    <span class="form-help">Distance in kilometers.</span>
+                    {% if form.distance.errors %}
+                        <div class="field-errors">{{ form.distance.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    {{ form.duration.label_tag }}
+                    {{ form.duration }}
+                    <span class="form-help">Estimated duration in hours.</span>
+                    {% if form.duration.errors %}
+                        <div class="field-errors">{{ form.duration.errors }}</div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <hr class="form-divider">
+
+            <div class="form-actions">
+                <a href="{% url 'destinations' %}" class="cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="submit-button">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

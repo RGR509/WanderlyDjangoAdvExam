@@ -1,0 +1,182 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Invite Traveler | Wanderly{% endblock %}
+
+{% block content %}
+
+<section class="invitation-page">
+
+    <div class="invitation-card">
+
+        <span class="section-label">TRAVEL TOGETHER</span>
+
+        <h1>Invite a Traveler</h1>
+
+        <p class="invitation-description">
+            Invite someone to join your trip:
+            <strong>{{ trip.title }}</strong>
+        </p>
+
+        <form method="post" class="invitation-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                {{ form.username.label_tag }}
+                {{ form.username }}
+
+                {% if form.username.errors %}
+                    <div class="field-errors">
+                        {{ form.username.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="invite-button">
+                Send Invitation
+            </button>
+
+            <a href="{% url 'trip_details' trip.pk %}" class="cancel-button">
+                Back to Trip
+            </a>
+        </form>
+
+    </div>
+
+</section>
+
+<style>
+    .invitation-page {
+        min-height: 65vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 50px 20px;
+        background: #f5f7f4;
+        box-sizing: border-box;
+    }
+
+    .invitation-card {
+        width: 100%;
+        max-width: 520px;
+        padding: 40px;
+        background: white;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        box-shadow: 0 5px 20px rgba(35, 63, 50, 0.06);
+        box-sizing: border-box;
+    }
+
+    .section-label {
+        color: #80634b;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .invitation-card h1 {
+        color: #355b45;
+        font-size: 30px;
+        margin: 12px 0;
+    }
+
+    .invitation-description {
+        color: #64736c;
+        line-height: 1.7;
+        margin-bottom: 28px;
+    }
+
+    .invitation-form {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        color: #29372f;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 15px;
+        border: 1px solid #d5ded6;
+        border-radius: 8px;
+        background: #f9fbf9;
+        color: #29372f;
+        font-size: 14px;
+    }
+
+    .form-input:focus {
+        outline: none;
+        border-color: #80634b;
+        box-shadow: 0 0 0 3px rgba(128, 99, 75, 0.12);
+    }
+
+    .invite-button,
+    .cancel-button {
+        display: block;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .invite-button {
+        border: none;
+        background: #355b45;
+        color: white;
+    }
+
+    .invite-button:hover {
+        background: #243f32;
+        transform: translateY(-2px);
+    }
+
+    .cancel-button {
+        border: 1px solid #d5ded6;
+        background: white;
+        color: #64736c;
+    }
+
+    .cancel-button:hover {
+        background: #f1f5f1;
+    }
+
+    .field-errors {
+        color: #a94442;
+        font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+        .invitation-card {
+            padding: 28px 22px;
+        }
+
+        .invitation-card h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+
+{% endblock %}

@@ -1,0 +1,344 @@
+{% extends 'base.html' %}
+
+{% block title %}Edit Profile | Wanderly{% endblock %}
+
+{% block extra_css %}
+<style>
+    .register-wrapper {
+        display: flex;
+        justify-content: center;
+        padding: 45px 15px;
+    }
+
+    .register-card {
+        width: 100%;
+        max-width: 700px;
+        background: white;
+        padding: 40px;
+        border-radius: 16px;
+        border: 1px solid #e2e8e2;
+        box-shadow: 0 10px 35px rgba(37, 61, 44, 0.10);
+    }
+
+    .register-header {
+        text-align: center;
+        margin-bottom: 32px;
+    }
+
+    .register-icon {
+        font-size: 38px;
+        margin-bottom: 12px;
+    }
+
+    .register-header h1 {
+        color: #294536;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .register-header p {
+        color: #758078;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .form-section-title {
+        color: #355b45;
+        font-size: 17px;
+        margin: 25px 0 18px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8e2;
+    }
+    
+    .checkbox-container {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-top: 8px;
+    }
+
+    .checkbox-container input[type="checkbox"] {
+        width: 18px;
+        height: 18px;
+        accent-color: var(--dark-green);
+        cursor: pointer;
+    }
+    
+    .checkbox-container span {
+        color: #29372f;
+        font-size: 14px;
+    }
+    
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        margin-bottom: 18px;
+        min-width: 0;
+    }
+
+    .full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        display: block;
+        color: #355b45;
+        font-weight: 600;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+        width: 100%;
+        padding: 13px 14px;
+        border: 1px solid #dce5dc;
+        border-radius: 8px;
+        outline: none;
+        font-size: 14px;
+        color: #29372f;
+        background: white;
+        box-sizing: border-box;
+        font-family: inherit;
+    }
+
+    .form-group textarea {
+        min-height: 110px;
+        resize: vertical;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+        border-color: #547b60;
+        box-shadow: 0 0 0 3px rgba(84, 123, 96, 0.12);
+    }
+
+    .field-error {
+        color: #b94a48;
+        font-size: 12px;
+        margin-top: 6px;
+    }
+
+    .form-errors {
+        background: #fdf0ef;
+        color: #a94442;
+        border-radius: 8px;
+        padding: 13px;
+        margin-bottom: 22px;
+        font-size: 13px;
+    }
+
+    .current-pfp {
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        margin-bottom: 18px;
+    }
+
+    .current-pfp img {
+        width: 85px;
+        height: 85px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid #e2e8e2;
+    }
+
+    .current-pfp p {
+        color: #758078;
+        font-size: 13px;
+    }
+
+    .register-button2 {
+        width: 100%;
+        padding: 14px;
+        background: #355b45;
+        color: white;
+        border: none;
+        border-radius: 8px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s ease;
+        margin-top: 15px;
+    }
+
+    .register-button2:hover {
+        background: #243f32;
+        transform: translateY(-2px);
+    }
+
+    .register-footer {
+        text-align: center;
+        margin-top: 25px;
+        color: #758078;
+        font-size: 14px;
+    }
+
+    .register-footer a {
+        color: #426c50;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .register-footer a:hover {
+        text-decoration: underline;
+    }
+
+    @media (max-width: 600px) {
+        .register-card {
+            padding: 28px 20px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+            gap: 0;
+        }
+
+        .full-width {
+            grid-column: auto;
+        }
+
+        .register-header h1 {
+            font-size: 26px;
+        }
+    }
+</style>
+{% endblock %}
+
+
+{% block content %}
+<div class="register-wrapper">
+    <div class="register-card">
+
+        <div class="register-header">
+            <div class="register-icon">🌲</div>
+            <h1>Edit Your Profile</h1>
+            <p>
+                Update your personal information and travel preferences.
+            </p>
+        </div>
+
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <h3 class="form-section-title">Account Information</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label for="{{ form.username.id_for_label }}">Username</label>
+                    {{ form.username }}
+                    {% for error in form.username.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.email.id_for_label }}">Email Address</label>
+                    {{ form.email }}
+                    {% for error in form.email.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+            
+                <div class="form-group">
+                    <div class="checkbox-container">
+                        <label for="{{ form.is_available.id_for_label }}">Available for Trips</label>
+                        {{ form.is_available }}
+                    </div>
+                    {% for error in form.is_available.errors %}
+                        <small class="error-message">{{ error }}</small>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <h3 class="form-section-title">Your Travel Profile</h3>
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label>Current Profile Picture</label>
+
+                    <div class="current-pfp">
+                        {% if request.user.pfp %}
+                            <img src="{{ request.user.pfp.url }}" alt="Current profile picture">
+                        {% else %}
+                            <p>No profile picture uploaded yet.</p>
+                        {% endif %}
+                    </div>
+
+                    <label for="{{ form.pfp.id_for_label }}">Upload New Profile Picture</label>
+                    {{ form.pfp }}
+                    {% for error in form.pfp.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.home_country.id_for_label }}">Home Country</label>
+                    {{ form.home_country }}
+                    {% for error in form.home_country.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.travel_style.id_for_label }}">Travel Style</label>
+                    {{ form.travel_style }}
+                    {% for error in form.travel_style.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.date_of_birth.id_for_label }}">Date of Birth</label>
+                    {{ form.date_of_birth }}
+                    {% for error in form.date_of_birth.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.travel_experience.id_for_label }}">Travel Experience</label>
+                    {{ form.travel_experience }}
+                    {% for error in form.travel_experience.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.bio.id_for_label }}">About You</label>
+                    {{ form.bio }}
+                    {% for error in form.bio.errors %}
+                        <div class="field-error">{{ error }}</div>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            <button type="submit" class="register-button2">
+                Save Changes
+            </button>
+        </form>
+
+        <div class="register-footer">
+            Changed your mind?
+            <a href="{% url 'profile' request.user.pk %}">Back to Profile</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,191 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Delete Trip | Wanderly{% endblock %}
+
+{% block extra_css %}
+<style>
+    .delete-page {
+        max-width: 650px;
+        margin: 0 auto;
+        padding: 60px 20px;
+    }
+
+    .delete-card {
+        background: #ffffff;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        padding: 40px;
+        box-shadow: 0 8px 25px rgba(41, 55, 47, 0.06);
+    }
+
+    .delete-icon {
+        width: 55px;
+        height: 55px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #fff3f1;
+        border: 1px solid #f0d8d4;
+        border-radius: 12px;
+        color: #a94442;
+        font-size: 25px;
+        font-weight: 700;
+        margin-bottom: 22px;
+    }
+
+    .delete-card h1 {
+        color: #29372f;
+        font-size: 26px;
+        font-weight: 700;
+        margin: 0 0 15px;
+    }
+
+    .delete-description {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.7;
+        margin-bottom: 20px;
+    }
+
+    .trip-name {
+        color: #355b45;
+        font-weight: 700;
+    }
+
+    .trip-preview {
+        padding: 16px;
+        margin: 20px 0;
+        background: #f5f7f4;
+        border: 1px solid #e2e8e2;
+        border-radius: 8px;
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.7;
+        overflow-wrap: anywhere;
+    }
+
+    .warning {
+        background: #fff8f1;
+        border: 1px solid #f0dfc9;
+        border-radius: 8px;
+        padding: 13px 15px;
+        color: #80634b;
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 22px 0;
+    }
+
+    .delete-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 28px;
+    }
+
+    .delete-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 20px;
+        border-radius: 7px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .delete-button {
+        background: #fff3f1;
+        color: #a94442;
+        border: 1px solid #e8c9c5;
+        cursor: pointer;
+    }
+
+    .delete-button:hover {
+        background: #a94442;
+        color: #ffffff;
+        border-color: #a94442;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 10px rgba(169, 68, 66, 0.15);
+    }
+
+    .cancel-button {
+        background: #f5f7f4;
+        color: #355b45;
+        border: 1px solid #e2e8e2;
+    }
+
+    .cancel-button:hover {
+        background: #e8eee8;
+        border-color: #cbdace;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 600px) {
+        .delete-card {
+            padding: 28px 22px;
+        }
+
+        .delete-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .delete-button,
+        .cancel-button {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="delete-page">
+    <div class="delete-card">
+
+        <div class="delete-icon">!</div>
+
+        <h1>Delete Trip</h1>
+
+        <p class="delete-description">
+            Are you sure you want to delete
+            <span class="trip-name">{{ trip.title }}</span>?
+        </p>
+
+        <div class="trip-preview">
+            {{ trip.description|truncatewords:40 }}
+
+            <br><br>
+
+            <strong>Start:</strong> {{ trip.start_date|date:"d M Y" }}
+            <br>
+            <strong>End:</strong> {{ trip.end_date|date:"d M Y" }}
+            <br>
+            <strong>Status:</strong> {{ trip.get_status_display }}
+        </div>
+
+        <div class="warning">
+            This action cannot be undone. The trip will be permanently
+            deleted, and its traveler and destination relationships will
+            also be removed.
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="delete-actions">
+                <button type="submit" class="delete-button">
+                    Delete Trip
+                </button>
+
+                <a href="{% url 'my_trips' %}" class="cancel-button">
+                    Cancel
+                </a>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,434 @@
+{% extends 'base.html' %}
+
+{% block title %}My Trips | Wanderly{% endblock %}
+
+{% block content %}
+
+<section class="trips-page">
+
+    <div class="page-header">
+        <span class="section-label">YOUR ADVENTURES</span>
+        <h1>My Trips</h1>
+        <p>All your planned adventures, organized in one place.</p>
+    </div>
+
+    {% if trips %}
+
+        <div class="trips-grid">
+
+            {% for trip in trips %}
+
+                <div class="trip-card">
+
+                    <div class="trip-image-container">
+
+                        <a href="{% url 'trip_details' trip.pk %}">
+                            {% with first_destination=trip.destinations.first %}
+                                {% if first_destination and first_destination.image_url %}
+                                    <img
+                                        src="{{ first_destination.image_url }}"
+                                        alt="{{ first_destination.name }}"
+                                        class="trip-image"
+                                    >
+                                {% else %}
+                                    <div class="trip-image-placeholder">
+                                        No image available
+                                    </div>
+                                {% endif %}
+                            {% endwith %}
+                        </a>
+
+                        <span class="trip-status">
+                            {% if trip.end_date < today %}
+                                Completed
+                            {% elif trip.start_date > today %}
+                                Upcoming
+                            {% else %}
+                                In Progress
+                            {% endif %}
+                        </span>
+
+                    </div>
+
+                    <a href="{% url 'trip_details' trip.pk %}" class="trip-card-link">
+
+                        <div class="trip-card-content">
+
+                            <span class="trip-date">
+                                {{ trip.start_date|date:"M d, Y" }} –
+                                {{ trip.end_date|date:"M d, Y" }}
+                            </span>
+
+                            <h2>{{ trip.title|default:"My Adventure" }}</h2>
+
+                            <p class="trip-description">
+                                {{ trip.description|default:"An adventure waiting to be explored."|truncatewords:22 }}
+                            </p>
+
+                            <div class="trip-destinations">
+                                <span class="info-label">DESTINATIONS</span>
+
+                                <div class="destination-tags">
+                                    {% for destination in trip.destinations.all %}
+                                        <span>{{ destination.name }}</span>
+                                    {% empty %}
+                                        <span>No destinations added</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+
+                            <div class="trip-meta">
+                                <span>
+                                    {{ trip.travelers.count }} traveler{{ trip.travelers.count|pluralize }}
+                                </span>
+                            </div>
+
+                            <span class="view-trip">
+                                View Trip →
+                            </span>
+
+                        </div>
+
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty-trips">
+            <span class="empty-icon">⌁</span>
+
+            <h2>No Trips Planned Yet</h2>
+
+            <p>
+                You haven't planned any trips yet.
+                Discover beautiful destinations and start organizing your next adventure!
+            </p>
+        </div>
+
+    {% endif %}
+
+    <div class="destination-bottom">
+        <h2>Ready to Plan Your Adventure?</h2>
+
+        <p>
+            Turn this destination into your next journey.
+            Start planning your trip today!
+        </p>
+
+        <a href="{% url 'create_trip' %}" class="explore-button">
+            Plan a Trip
+        </a>
+    </div>
+
+</section>
+
+<style>
+
+.trips-page {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 55px 45px 80px;
+    box-sizing: border-box;
+    color: #29372f;
+}
+
+.page-header {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-label {
+    color: #80634b;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.page-header h1 {
+    color: #355b45;
+    font-size: 38px;
+    margin: 12px 0;
+}
+
+.page-header p {
+    color: #64736c;
+    font-size: 16px;
+    margin: 0;
+}
+
+.trips-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 25px;
+}
+
+.trip-card {
+    position: relative;
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid #e2e8e2;
+    box-shadow: 0 5px 20px rgba(35, 63, 50, 0.06);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.trip-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 28px rgba(35, 63, 50, 0.12);
+}
+
+.trip-image-container {
+    position: relative;
+    width: 100%;
+    height: 450px;
+    background: #dce8df;
+    overflow: hidden;
+}
+
+.trip-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+}
+
+.trip-card:hover .trip-image {
+    transform: scale(1.035);
+}
+
+.trip-image-placeholder {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #64736c;
+    background: #e8eee8;
+    font-size: 14px;
+}
+
+.trip-status {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 2;
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.95);
+    color: #355b45;
+    font-size: 11px;
+    font-weight: 700;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.12);
+}
+
+.trip-card-link {
+    display: block;
+    text-decoration: none;
+    color: inherit;
+}
+
+.trip-card-content {
+    padding: 22px;
+}
+
+.trip-date {
+    color: #80634b;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.trip-card-content h2 {
+    color: #355b45;
+    font-size: 22px;
+    margin: 9px 0;
+    transition: color 0.2s ease;
+}
+
+.trip-card:hover .trip-card-content h2 {
+    color: #527b5e;
+}
+
+.trip-description {
+    color: #64736c;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 18px;
+}
+
+.info-label {
+    display: block;
+    color: #80634b;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+}
+
+.trip-destinations {
+    padding: 14px 0;
+    border-top: 1px solid #e8eee8;
+    border-bottom: 1px solid #e8eee8;
+}
+
+.destination-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.destination-tags span {
+    background: #edf2ed;
+    color: #496653;
+    padding: 7px 11px;
+    border-radius: 6px;
+    font-size: 12px;
+}
+
+.trip-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 14px 0;
+    color: #64736c;
+    font-size: 13px;
+}
+
+.view-trip {
+    display: inline-block;
+    margin-top: 8px;
+    color: #355b45;
+    font-weight: 700;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.trip-card:hover .view-trip {
+    color: #80634b;
+}
+
+.empty-trips {
+    max-width: 650px;
+    margin: 60px auto;
+    padding: 55px 30px;
+    text-align: center;
+    background: white;
+    border: 1px solid #e2e8e2;
+    border-radius: 16px;
+    box-shadow: 0 5px 20px rgba(35, 63, 50, 0.05);
+}
+
+.empty-icon {
+    display: block;
+    color: #80634b;
+    font-size: 65px;
+    margin-bottom: 15px;
+}
+
+.empty-trips h2 {
+    color: #355b45;
+    margin-bottom: 12px;
+    font-size: 24px;
+}
+
+.empty-trips p {
+    color: #64736c;
+    line-height: 1.7;
+    margin-bottom: 0;
+}
+
+.plan-trip-section p {
+    color: #64736c;
+    font-size: 15px;
+    margin: 0;
+}
+
+.destination-bottom {
+    margin-top: 40px;
+    padding: 38px 25px;
+    text-align: center;
+    background: #edf3ed;
+    border-radius: 16px;
+}
+
+.destination-bottom h2 {
+    color: #355b45;
+    margin: 0 0 12px;
+}
+
+.destination-bottom p {
+    color: #64736c;
+    margin-bottom: 24px;
+}
+
+.explore-button {
+    display: inline-block;
+    padding: 12px 24px;
+    background: #355b45;
+    color: white;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.explore-button:hover {
+    background: #243f32;
+    transform: translateY(-2px);
+}
+
+@media (max-width: 1100px) {
+    .trips-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .trip-image-container {
+        height: 350px;
+    }
+}
+
+@media (max-width: 600px) {
+    .trips-page {
+        padding: 35px 15px 55px;
+    }
+
+    .trips-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+
+    .trip-image-container {
+        height: 350px;
+    }
+
+    .page-header h1 {
+        font-size: 29px;
+    }
+
+    .page-header p {
+        font-size: 14px;
+    }
+
+    .empty-trips {
+        margin: 35px auto;
+        padding: 40px 20px;
+    }
+
+    .trip-card-content {
+        padding: 19px;
+    }
+
+    .plan-trip-section {
+        margin-top: 40px;
+    }
+}
+
+</style>
+
+{% endblock %}

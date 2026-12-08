@@ -1,0 +1,231 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Profile | Wanderly{% endblock %}
+
+{% block content %}
+<section class="delete-profile-section">
+    <div class="delete-profile-card">
+
+        <div class="warning-icon">
+            <span>!</span>
+        </div>
+
+        <h1>Delete Your Profile</h1>
+
+        <p class="delete-subtitle">
+            We're sorry to see you go.
+        </p>
+
+        <div class="warning-message">
+            <h3>Are you sure you want to delete your account?</h3>
+            <p>
+                This action is permanent. Your profile and account information
+                will be deleted, and you will no longer be able to access your
+                Wanderly account.
+            </p>
+        </div>
+
+        <form method="post" class="delete-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                {{ form.password.label_tag }}
+                {{ form.password }}
+
+                {% if form.password.errors %}
+                    <div class="field-errors">
+                        {{ form.password.errors }}
+                    </div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="delete-button">
+                Delete My Account
+            </button>
+        </form>
+
+    </div>
+</section>
+
+<style>
+    .delete-profile-section {
+        min-height: 75vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 60px 20px;
+        background: #f5f7f4;
+    }
+
+    .delete-profile-card {
+        width: 100%;
+        max-width: 550px;
+        background: #ffffff;
+        padding: 45px;
+        border-radius: 18px;
+        text-align: center;
+        box-shadow: 0 8px 30px rgba(35, 55, 43, 0.08);
+        border: 1px solid #e2e8e2;
+    }
+
+    .warning-icon {
+        width: 65px;
+        height: 65px;
+        margin: 0 auto 22px;
+        border-radius: 50%;
+        background: #fbeaea;
+        color: #b94a48;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 35px;
+        font-weight: 700;
+    }
+
+    .delete-profile-card h1 {
+        color: #29372f;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .delete-subtitle {
+        color: #64736c;
+        font-size: 16px;
+        margin-bottom: 30px;
+    }
+
+    .warning-message {
+        background: #fff8f6;
+        border: 1px solid #f0d9d4;
+        border-radius: 12px;
+        padding: 22px;
+        text-align: left;
+        margin-bottom: 25px;
+    }
+
+    .warning-message h3 {
+        color: #9f4844;
+        font-size: 17px;
+        margin-bottom: 10px;
+    }
+
+    .warning-message p {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.7;
+        margin: 0;
+    }
+
+    .confirmation-text {
+        color: #64736c;
+        font-size: 14px;
+        margin-bottom: 25px;
+    }
+
+    .delete-actions {
+        display: flex;
+        justify-content: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .cancel-button,
+    .delete-button {
+        padding: 13px 22px;
+        border-radius: 9px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .cancel-button {
+        background: #edf1ed;
+        color: #355b45;
+        border: 1px solid #dce5dc;
+    }
+
+    .cancel-button:hover {
+        background: #e1e9e1;
+    }
+
+    .delete-button {
+        background: #b94a48;
+        color: white;
+        border: none;
+    }
+
+    .delete-button:hover {
+        background: #983b39;
+    }
+
+    @media (max-width: 500px) {
+        .delete-profile-card {
+            padding: 30px 20px;
+        }
+
+        .delete-actions {
+            flex-direction: column;
+        }
+
+        .cancel-button,
+        .delete-button {
+            width: 100%;
+            text-align: center;
+        }
+    }
+
+    .delete-form {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        margin-top: 25px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group label {
+        color: #29372f;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 13px 15px;
+        border: 1px solid #d5ded6;
+        border-radius: 8px;
+        background: #f9fbf9;
+        color: #29372f;
+        font-size: 14px;
+        outline: none;
+        transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .form-input:focus {
+        border-color: #80634b;
+        box-shadow: 0 0 0 3px rgba(128, 99, 75, 0.12);
+        background: #ffffff;
+    }
+
+    .form-input::placeholder {
+        color: #9aa69d;
+    }
+
+    .field-errors {
+        color: #a94442;
+        font-size: 13px;
+    }
+
+    .field-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+</style>
+{% endblock %}

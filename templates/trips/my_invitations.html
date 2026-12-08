@@ -1,0 +1,270 @@
+
+{% extends 'base.html' %}
+
+{% block title %}My Invitations | Wanderly{% endblock %}
+
+{% block content %}
+
+<section class="invitations-page">
+
+    <div class="page-header">
+        <span class="section-label">YOUR TRAVEL CONNECTIONS</span>
+        <h1>My Invitations</h1>
+        <p>See who has invited you to join their next adventure.</p>
+    </div>
+
+    <div class="invitations-list">
+
+        {% for invitation in invitations %}
+
+            <article class="invitation-item">
+
+                <div class="invitation-info">
+
+                    <span class="invitation-status status-{{ invitation.status|lower }}">
+                        {{ invitation.get_status_display }}
+                    </span>
+
+                    <h2>{{ invitation.trip.title }}</h2>
+
+                    <p>
+                        <strong>{{ invitation.invited_by.username }}</strong>
+                        invited you to join this trip.
+                    </p>
+
+                    <span class="invitation-date">
+                        Received {{ invitation.created_at|date:"M d, Y" }}
+                    </span>
+
+                    <a href="{% url 'trip_details' invitation.trip.pk %}"
+                       class="view-trip-link">
+                        View Trip →
+                    </a>
+
+                </div>
+
+                {% if invitation.status == 'PENDING' %}
+
+                    <div class="invitation-actions">
+
+                        <form method="post"
+                              action="{% url 'respond_to_invitation' invitation.pk 'accept' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="accept-button">
+                                Accept
+                            </button>
+                        </form>
+
+                        <form method="post"
+                              action="{% url 'respond_to_invitation' invitation.pk 'decline' %}">
+                            {% csrf_token %}
+                            <button type="submit" class="decline-button">
+                                Decline
+                            </button>
+                        </form>
+
+                    </div>
+
+                {% endif %}
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-invitations">
+                <span class="empty-icon">✉</span>
+                <h2>No Invitations Yet</h2>
+                <p>
+                    You haven't received any trip invitations.
+                    When someone invites you, it will appear here.
+                </p>
+            </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+<style>
+    .invitations-page {
+        max-width: 1000px;
+        margin: 0 auto;
+        padding: 55px 25px 80px;
+        color: #29372f;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+    }
+
+    .section-label {
+        color: #80634b;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 2px;
+    }
+
+    .page-header h1 {
+        color: #355b45;
+        font-size: 36px;
+        margin: 12px 0;
+    }
+
+    .page-header p {
+        color: #64736c;
+        font-size: 15px;
+    }
+
+    .invitations-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+    }
+
+    .invitation-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 25px;
+        padding: 25px;
+        background: white;
+        border: 1px solid #e2e8e2;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(35, 63, 50, 0.05);
+    }
+
+    .invitation-info h2 {
+        color: #355b45;
+        font-size: 21px;
+        margin: 12px 0 8px;
+    }
+
+    .invitation-info p {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.6;
+    }
+
+    .invitation-date {
+        display: block;
+        color: #8a968e;
+        font-size: 12px;
+        margin-bottom: 12px;
+    }
+
+    .invitation-status {
+        display: inline-block;
+        padding: 6px 11px;
+        border-radius: 20px;
+        font-size: 11px;
+        font-weight: 700;
+    }
+
+    .status-pending {
+        background: #fff3dc;
+        color: #956b25;
+    }
+
+    .status-accepted {
+        background: #e5f1e7;
+        color: #355b45;
+    }
+
+    .status-declined {
+        background: #f8e9e7;
+        color: #a6534c;
+    }
+
+    .view-trip-link {
+        color: #355b45;
+        font-size: 13px;
+        font-weight: 700;
+        text-decoration: none;
+    }
+
+    .view-trip-link:hover {
+        color: #80634b;
+    }
+
+    .invitation-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        min-width: 125px;
+    }
+
+    .invitation-actions form {
+        width: 100%;
+    }
+
+    .accept-button,
+    .decline-button {
+        width: 100%;
+        padding: 11px 16px;
+        border: none;
+        border-radius: 7px;
+        color: white;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: 0.2s ease;
+    }
+
+    .accept-button {
+        background: #355b45;
+    }
+
+    .accept-button:hover {
+        background: #243f32;
+    }
+
+    .decline-button {
+        background: #a6534c;
+    }
+
+    .decline-button:hover {
+        background: #853d37;
+    }
+
+    .empty-invitations {
+        padding: 55px 25px;
+        text-align: center;
+        background: white;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+    }
+
+    .empty-icon {
+        color: #80634b;
+        font-size: 48px;
+    }
+
+    .empty-invitations h2 {
+        color: #355b45;
+        margin: 15px 0 10px;
+    }
+
+    .empty-invitations p {
+        color: #64736c;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 650px) {
+        .invitation-item {
+            align-items: stretch;
+            flex-direction: column;
+        }
+
+        .invitation-actions {
+            flex-direction: row;
+        }
+
+        .page-header h1 {
+            font-size: 29px;
+        }
+    }
+</style>
+
+{% endblock %}

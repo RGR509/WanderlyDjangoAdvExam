@@ -1,0 +1,321 @@
+
+{% extends 'base.html' %}
+
+{% block title %}Edit Trip | Wanderly{% endblock %}
+
+{% block extra_css %}
+<style>
+    .create-page {
+        max-width: 850px;
+        margin: 0 auto;
+        padding: 45px 20px 65px;
+    }
+
+    .create-card {
+        background: #ffffff;
+        border: 1px solid #e2e8e2;
+        border-radius: 14px;
+        padding: 38px;
+        box-shadow: 0 8px 25px rgba(41, 55, 47, 0.06);
+    }
+
+    .create-header {
+        margin-bottom: 30px;
+    }
+
+    .create-header h1 {
+        color: #29372f;
+        font-size: 28px;
+        font-weight: 700;
+        margin: 0 0 10px;
+    }
+
+    .create-header p {
+        color: #64736c;
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0;
+    }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 22px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .form-group.full-width {
+        grid-column: 1 / -1;
+    }
+
+    .form-group label {
+        color: #355b45;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    .form-input {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 12px 14px;
+        border: 1px solid #d5ded6;
+        border-radius: 8px;
+        background: #f9fbf9;
+        color: #29372f;
+        font-family: inherit;
+        font-size: 14px;
+        outline: none;
+        transition: all 0.2s ease;
+    }
+
+    .form-input:focus {
+        border-color: #80634b;
+        box-shadow: 0 0 0 3px rgba(128, 99, 75, 0.12);
+        background: #ffffff;
+    }
+
+    textarea.form-input {
+        min-height: 150px;
+        resize: vertical;
+        line-height: 1.6;
+    }
+
+    select[multiple].form-input {
+        min-height: 130px;
+    }
+
+    .checkbox-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 43px;
+    }
+
+    .form-checkbox {
+        width: 17px;
+        height: 17px;
+        accent-color: #355b45;
+        cursor: pointer;
+    }
+
+    .checkbox-group label {
+        color: #355b45;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .field-errors {
+        color: #a94442;
+        font-size: 13px;
+    }
+
+    .field-errors ul {
+        margin: 0;
+        padding-left: 18px;
+    }
+
+    .form-divider {
+        height: 1px;
+        background: #e8eee8;
+        border: none;
+        margin: 30px 0 24px;
+    }
+
+    .form-actions {
+        display: flex;
+        justify-content: flex-end;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .submit-button,
+    .cancel-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 22px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .submit-button {
+        background: #355b45;
+        color: #ffffff;
+        border: 1px solid #355b45;
+        cursor: pointer;
+    }
+
+    .submit-button:hover {
+        background: #243f32;
+        border-color: #243f32;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(53, 91, 69, 0.18);
+    }
+
+    .cancel-button {
+        background: #f5f7f4;
+        color: #355b45;
+        border: 1px solid #e2e8e2;
+    }
+
+    .cancel-button:hover {
+        background: #e8eee8;
+        border-color: #cbdace;
+        transform: translateY(-2px);
+    }
+
+    @media (max-width: 650px) {
+        .create-card {
+            padding: 25px 20px;
+        }
+
+        .form-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .form-group.full-width {
+            grid-column: auto;
+        }
+
+        .form-actions {
+            flex-direction: column-reverse;
+            align-items: stretch;
+        }
+
+        .submit-button,
+        .cancel-button {
+            text-align: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="create-page">
+    <div class="create-card">
+
+        <div class="create-header">
+            <h1>Edit Trip</h1>
+            <p>
+                Update the details of
+                <strong>{{ trip.title }}</strong>.
+                Make changes to your travel plans.
+            </p>
+        </div>
+
+        <form method="post">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="field-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <div class="form-grid">
+
+                <div class="form-group full-width">
+                    <label for="{{ form.title.id_for_label }}">Trip Title</label>
+                    {{ form.title }}
+                    {% if form.title.errors %}
+                        <div class="field-errors">{{ form.title.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.description.id_for_label }}">Description</label>
+                    {{ form.description }}
+                    {% if form.description.errors %}
+                        <div class="field-errors">{{ form.description.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.destinations.id_for_label }}">Destinations</label>
+                    {{ form.destinations }}
+                    {% if form.destinations.errors %}
+                        <div class="field-errors">{{ form.destinations.errors }}</div>
+                    {% endif %}
+                    <small>Select multiple destinations using Ctrl (Windows) or Cmd (Mac).</small>
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="{{ form.travelers.id_for_label }}">Travelers</label>
+                    {{ form.travelers }}
+                    {% if form.travelers.errors %}
+                        <div class="field-errors">{{ form.travelers.errors }}</div>
+                    {% endif %}
+                    <small>Select multiple travelers using Ctrl (Windows) or Cmd (Mac).</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.start_date.id_for_label }}">Start Date</label>
+                    {{ form.start_date }}
+                    {% if form.start_date.errors %}
+                        <div class="field-errors">{{ form.start_date.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.end_date.id_for_label }}">End Date</label>
+                    {{ form.end_date }}
+                    {% if form.end_date.errors %}
+                        <div class="field-errors">{{ form.end_date.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.status.id_for_label }}">Trip Status</label>
+                    {{ form.status }}
+                    {% if form.status.errors %}
+                        <div class="field-errors">{{ form.status.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group">
+                    <label for="{{ form.budget.id_for_label }}">Budget</label>
+                    {{ form.budget }}
+                    {% if form.budget.errors %}
+                        <div class="field-errors">{{ form.budget.errors }}</div>
+                    {% endif %}
+                </div>
+
+                <div class="form-group full-width">
+                    <div class="checkbox-group">
+                        {{ form.is_public }}
+                        <label for="{{ form.is_public.id_for_label }}">
+                            Make this trip public
+                        </label>
+                    </div>
+                    {% if form.is_public.errors %}
+                        <div class="field-errors">{{ form.is_public.errors }}</div>
+                    {% endif %}
+                </div>
+
+            </div>
+
+            <hr class="form-divider">
+
+            <div class="form-actions">
+                <a href="{% url 'my_trips' %}" class="cancel-button">
+                    Cancel
+                </a>
+
+                <button type="submit" class="submit-button">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+{% endblock %}

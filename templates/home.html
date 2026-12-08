@@ -1,0 +1,457 @@
+{% extends 'base.html' %}
+
+{% block title %}Wanderly | Discover Nature{% endblock %}
+
+{% block extra_css %}
+<style>
+    .home-container {
+        width: 100%;
+    }
+
+    .section {
+        margin: 65px 0;
+    }
+
+    .section-heading {
+        text-align: center;
+        margin-bottom: 30px;
+    }
+
+    .section-heading h2 {
+        color: #294536;
+        font-size: 30px;
+        margin-bottom: 10px;
+    }
+
+    .section-heading p {
+        color: #758078;
+        font-size: 15px;
+    }
+
+    .hero {
+        min-height: 420px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        padding: 55px;
+        background:
+            linear-gradient(90deg, rgba(24, 48, 34, 0.85), rgba(24, 48, 34, 0.25)),
+            url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=1800&q=85");
+        background-size: cover;
+        background-position: center;
+    }
+
+    .hero-content {
+        max-width: 580px;
+        color: white;
+    }
+
+    .hero-label {
+        color: #d6edf3;
+        font-size: 13px;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        display: block;
+    }
+
+    .hero h1 {
+        font-size: 46px;
+        line-height: 1.2;
+        margin-bottom: 18px;
+    }
+
+    .hero p {
+        color: #e2eae4;
+        font-size: 16px;
+        line-height: 1.7;
+        margin-bottom: 25px;
+    }
+
+    .primary-button,
+    .secondary-button {
+        display: inline-block;
+        padding: 12px 22px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        transition: 0.2s ease;
+    }
+
+    .primary-button {
+        background: #c9e0e8;
+        color: #294536;
+    }
+
+    .primary-button:hover {
+        background: #e0eff3;
+        transform: translateY(-2px);
+    }
+
+    .secondary-button {
+        border: 1px solid white;
+        color: white;
+        margin-left: 8px;
+    }
+
+    .secondary-button:hover {
+        background: rgba(255,255,255,0.15);
+    }
+
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 18px;
+    }
+
+    .category-card {
+        min-height: 165px;
+        border-radius: 12px;
+        display: flex;
+        align-items: flex-end;
+        padding: 20px;
+        text-decoration: none;
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        overflow: hidden;
+        transition: 0.2s ease;
+    }
+
+    .category-card::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(transparent, rgba(24, 48, 34, 0.8));
+    }
+
+    .category-card:hover {
+        transform: translateY(-4px);
+    }
+
+    .category-card h3 {
+        position: relative;
+        color: white;
+        font-size: 19px;
+        margin: 0;
+    }
+
+    .mountains {
+        background-image: url("https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .forests {
+        background-image: url("https://images.unsplash.com/photo-1448375240586-882707db888b?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .lakes {
+        background-image: url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .beaches {
+        background-image: url("https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .caves {
+        background-image: url("https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .monuments {
+        background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRb5gD9NUabkWep9_uQ_9Qvma9LfdUEAQ8Z-9oMTib6XQ&s=10");
+    }
+
+    .national-parks {
+        background-image: url("https://images.unsplash.com/photo-1472396961693-142e6e269027?auto=format&fit=crop&w=700&q=80");
+    }
+
+    .cities {
+        background-image: url("https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQjLIgtD8JheaLDbAzb1xywKgDtXf4J4YEOoYuT4owGcQ&s=10");
+    }
+
+    .destination-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 22px;
+    }
+
+    .destination-card {
+        background: white;
+        border: 1px solid #e2e8e2;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: 0.2s ease;
+    }
+
+    .destination-card:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 22px rgba(37, 61, 44, 0.1);
+    }
+
+    .destination-image {
+        width: 100%;
+        height: 195px;
+        object-fit: cover;
+        display: block;
+    }
+
+    .destination-info {
+        padding: 18px;
+    }
+
+    .destination-location {
+        color: #829087;
+        font-size: 13px;
+        margin-bottom: 8px;
+    }
+
+    .destination-info h3 {
+        color: #294536;
+        font-size: 19px;
+        margin-bottom: 9px;
+    }
+
+    .destination-info p {
+        color: #758078;
+        font-size: 14px;
+        line-height: 1.6;
+        margin-bottom: 14px;
+    }
+
+    .destination-link {
+        color: #426c50;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .destination-link:hover {
+        color: #243f32;
+    }
+
+    .empty-message {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 30px;
+        background: #edf3ed;
+        color: #64736c;
+        border-radius: 12px;
+    }
+
+    .view-all {
+        display: block;
+        width: fit-content;
+        margin: 25px auto 0;
+        padding: 11px 22px;
+        border: 1px solid #547b60;
+        border-radius: 8px;
+        color: #355b45;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .view-all:hover {
+        background: #355b45;
+        color: white;
+    }
+
+    .nature-banner {
+        padding: 45px 25px;
+        text-align: center;
+        border-radius: 15px;
+        background: #e8f0e8;
+        border: 1px solid #dce7dc;
+    }
+
+    .nature-banner h2 {
+        color: #294536;
+        font-size: 28px;
+        margin-bottom: 12px;
+    }
+
+    .nature-banner p {
+        color: #64736c;
+        max-width: 600px;
+        margin: 0 auto 22px;
+        line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+        .category-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .destination-grid {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .hero {
+            padding: 40px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .hero {
+            min-height: 380px;
+            padding: 28px 22px;
+        }
+
+        .hero h1 {
+            font-size: 34px;
+        }
+
+        .hero p {
+            font-size: 14px;
+        }
+
+        .category-grid,
+        .destination-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .section {
+            margin: 45px 0;
+        }
+
+        .secondary-button {
+            margin: 10px 0 0;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="home-container">
+
+    <section class="hero">
+        <div class="hero-content">
+            <span class="hero-label">Explore • Discover • Wander</span>
+
+            <h1>Find Your Next Escape Into Nature</h1>
+
+            <p>
+                Discover beautiful destinations, explore hidden places
+                and plan unforgettable journeys surrounded by nature.
+            </p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'destinations' %}" class="primary-button">Explore Destinations</a>
+                <a href="{% url 'my_trips' %}" class="secondary-button">My Trips</a>
+            {% else %}
+                <a href="{% url 'destinations' %}" class="primary-button">Explore Destinations</a>
+                <a href="{% url 'register' %}" class="secondary-button">Join Wanderly</a>
+            {% endif %}
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Explore by Category</h2>
+            <p>Discover different places and find your next adventure.</p>
+        </div>
+
+        <div class="category-grid">
+            <a href="{% url 'destinations' %}?category=MOUNTAIN" class="category-card mountains">
+                <h3>Mountains</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=FORESTS" class="category-card forests">
+                <h3>Forests</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=LAKES" class="category-card lakes">
+                <h3>Lakes</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=BEACH" class="category-card beaches">
+                <h3>Beaches</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=CAVES" class="category-card caves">
+                <h3>Caves</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=MONUMENT" class="category-card monuments">
+                <h3>Monuments</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=NATIONAL_PARK" class="category-card national-parks">
+                <h3>National Parks</h3>
+            </a>
+
+            <a href="{% url 'destinations' %}?category=CITY" class="category-card cities">
+                <h3>Cities</h3>
+            </a>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <h2>Featured Destinations</h2>
+            <p>Explore the highest rated destinations of the week.</p>
+        </div>
+
+        <div class="destination-grid">
+            {% for destination in featured_destinations %}
+                <article class="destination-card">
+
+                    {% if destination.image_url %}
+                        <img
+                            src="{{ destination.image_url }}"
+                            alt="{{ destination.name }}"
+                            class="destination-image"
+                        >
+                    {% else %}
+                        <img
+                            src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=80"
+                            alt="Nature landscape"
+                            class="destination-image"
+                        >
+                    {% endif %}
+
+                    <div class="destination-info">
+                        <div class="destination-location">
+                            {{ destination.location }}
+                        </div>
+
+                        <h3>{{ destination.name }}</h3>
+
+                        <p>
+                            {{ destination.description|truncatewords:18 }}
+                        </p>
+
+                        <a href="{% url 'destination_details' destination.pk %}" class="destination-link">
+                            Discover destination →
+                        </a>
+                    </div>
+                </article>
+
+            {% empty %}
+                <div class="empty-message">
+                    <h3>No featured destinations yet</h3>
+                    <p>Check back soon for new places to explore.</p>
+                </div>
+            {% endfor %}
+        </div>
+
+        <a href="{% url 'destinations' %}" class="view-all">View All Destinations</a>
+    </section>
+
+    <section class="section">
+        <div class="nature-banner">
+            <h2>Your Next Adventure Awaits</h2>
+
+            <p>
+                Save destinations you love, create travel plans
+                and discover new places with Wanderly.
+            </p>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'create_trip' %}" class="primary-button">Plan a Trip</a>
+            {% else %}
+                <a href="{% url 'register' %}" class="primary-button">Get Started</a>
+            {% endif %}
+        </div>
+    </section>
+
+</div>
+{% endblock %}

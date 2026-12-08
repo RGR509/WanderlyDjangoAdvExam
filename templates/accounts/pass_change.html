@@ -1,0 +1,179 @@
+{% extends 'base.html' %}
+
+{% block title %}Change Password | Wanderly{% endblock %}
+
+{% block content %}
+<style>
+    .password-section {
+        padding: 60px 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .password-card {
+        width: 100%;
+        max-width: 520px;
+        background: #fff;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 8px 30px rgba(40, 65, 48, 0.09);
+        border: 1px solid #e2e8e2;
+    }
+
+    .password-card h1 {
+        color: #355b45;
+        font-size: 28px;
+        margin-bottom: 10px;
+        text-align: center;
+    }
+
+    .password-card > p {
+        color: #64736c;
+        text-align: center;
+        margin-bottom: 30px;
+        line-height: 1.6;
+    }
+
+    .form-group {
+        margin-bottom: 22px;
+    }
+
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        color: #355b45;
+        font-weight: 600;
+        font-size: 14px;
+    }
+
+    .form-group input {
+        width: 100%;
+        padding: 13px 15px;
+        border: 1px solid #d5ded6;
+        border-radius: 8px;
+        background: #f8faf8;
+        color: #29372f;
+        font-size: 14px;
+        box-sizing: border-box;
+        transition: 0.2s ease;
+    }
+
+    .form-group input:focus {
+        outline: none;
+        border-color: #6b9478;
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(107, 148, 120, 0.12);
+    }
+
+    .submit-button,
+    .edit-button {
+        display: block;
+        width: 100%;
+        padding: 13px 20px;
+        border: none;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: 0.2s ease;
+        font-family: inherit;
+    }
+
+    .submit-button {
+        background: #355b45;
+        color: #fff;
+        margin-top: 10px;
+    }
+
+    .submit-button:hover {
+        background: #243f32;
+        transform: translateY(-2px);
+    }
+
+    .edit-button {
+        background: #c9e0e8;
+        color: #243f32;
+        margin-top: 12px;
+    }
+
+    .edit-button:hover {
+        background: #b5d3dd;
+        transform: translateY(-2px);
+    }
+
+    .form-group ul.errorlist,
+    .form-errors ul {
+        color: #b54747;
+        font-size: 13px;
+        padding-left: 18px;
+        margin-top: 7px;
+    }
+
+    .form-errors {
+        color: #b54747;
+        background: #fff1f0;
+        border: 1px solid #f1d0cd;
+        padding: 12px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-bottom: 18px;
+    }
+
+    @media (max-width: 600px) {
+        .password-card {
+            padding: 28px 22px;
+        }
+
+        .password-card h1 {
+            font-size: 24px;
+        }
+    }
+</style>
+
+<section class="password-section">
+    <div class="password-card">
+        <h1>Change Your Password</h1>
+        <p>Keep your Wanderly account secure by choosing a new password.</p>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.old_password.id_for_label }}">Current Password</label>
+                {{ form.old_password }}
+                {{ form.old_password.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.new_password1.id_for_label }}">New Password</label>
+                {{ form.new_password1 }}
+                {{ form.new_password1.errors }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.new_password2.id_for_label }}">Confirm New Password</label>
+                {{ form.new_password2 }}
+                {{ form.new_password2.errors }}
+            </div>
+
+            {% if form.non_field_errors %}
+                <div class="form-errors">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <button type="submit" class="submit-button">
+                Update Password
+            </button>
+        </form>
+
+        <a href="{% url 'profile_edit' user.pk %}" class="edit-button">
+            Edit Profile
+        </a>
+    </div>
+</section>
+{% endblock %}
